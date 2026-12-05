@@ -68,7 +68,8 @@ GraphiteBackendTexture::~GraphiteBackendTexture() {
 
 sk_sp<SkImage> GraphiteBackendTexture::makeImage(SkAlphaType alphaType, ui::Dataspace dataspace,
                                                  TextureReleaseProc releaseImageProc,
-                                                 ReleaseContext releaseContext) {
+                                                 ReleaseContext releaseContext,
+                                                 bool /*updateContents*/) {
     const SkColorType colorType = colorTypeForImage(alphaType);
     sk_sp<SkImage> image =
             SkImages::WrapTexture(mRecorder.get(), mBackendTexture, colorType, alphaType,

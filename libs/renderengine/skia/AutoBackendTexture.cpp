@@ -60,10 +60,21 @@ void AutoBackendTexture::releaseImageProc(SkImages::ReleaseContext releaseContex
     textureRelease->unref(false);
 }
 
-sk_sp<SkImage> AutoBackendTexture::makeImage(ui::Dataspace dataspace, SkAlphaType alphaType) {
+sk_sp<SkImage> AutoBackendTexture::makeImage(ui::Dataspace dataspace, SkAlphaType alphaType,
+                                             uint64_t frameNumber, const sp<Fence>& fence) {
     SFTRACE_CALL();
 
-    sk_sp<SkImage> image = mBackendTexture->makeImage(alphaType, dataspace, releaseImageProc, this);
+    // The same frame recomposited (same frame number and acquire fence) needs no re-import.
+    const bool updateContents =
+            frameNumber == 0 || frameNumber != mImportedFrameNumber || fence != mImportedFence;
+    if (updateContents) {
+        SFTRACE_NAME("AutoBackendTexture::updateContents");
+    }
+    mImportedFrameNumber = frameNumber;
+    mImportedFence = frameNumber != 0 ? fence : nullptr;
+
+    sk_sp<SkImage> image = mBackendTexture->makeImage(alphaType, dataspace, releaseImageProc, this,
+                                                      updateContents);
     // The following ref will be counteracted by releaseProc, when SkImage is discarded.
     ref();
 

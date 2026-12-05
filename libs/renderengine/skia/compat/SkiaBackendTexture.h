@@ -50,10 +50,11 @@ public:
     using TextureReleaseProc = void (*)(ReleaseContext);
 
     // Guaranteed to be non-null (crashes otherwise). An opaque alphaType may coerce the internal
-    // color type to RBGX.
+    // color type to RBGX. If updateContents is false, the backend may skip re-importing the
+    // buffer (e.g. rebinding the EGLImage) because its content is known to be unchanged.
     virtual sk_sp<SkImage> makeImage(SkAlphaType alphaType, ui::Dataspace dataspace,
                                      TextureReleaseProc releaseImageProc,
-                                     ReleaseContext releaseContext) = 0;
+                                     ReleaseContext releaseContext, bool updateContents) = 0;
 
     // Guaranteed to be non-null (crashes otherwise).
     virtual sk_sp<SkSurface> makeSurface(ui::Dataspace dataspace,

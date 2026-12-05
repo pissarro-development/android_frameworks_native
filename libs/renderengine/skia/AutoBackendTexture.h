@@ -20,6 +20,7 @@
 #include <SkSurface.h>
 #include <include/gpu/ganesh/GrDirectContext.h>
 #include <sys/types.h>
+#include <ui/Fence.h>
 #include <ui/GraphicTypes.h>
 
 #include "android-base/macros.h"
@@ -94,8 +95,11 @@ public:
         // Makes a new SkImage from the texture content.
         // As SkImages are immutable but buffer content is not, we create
         // a new SkImage every time.
-        sk_sp<SkImage> makeImage(ui::Dataspace dataspace, SkAlphaType alphaType) {
-            return mTexture->makeImage(dataspace, alphaType);
+        // frameNumber/fence identify the buffer content; frameNumber 0 means unknown and
+        // forces the texture to be re-imported.
+        sk_sp<SkImage> makeImage(ui::Dataspace dataspace, SkAlphaType alphaType,
+                                 uint64_t frameNumber = 0, const sp<Fence>& fence = nullptr) {
+            return mTexture->makeImage(dataspace, alphaType, frameNumber, fence);
         }
 
         // Makes a new SkSurface from the texture content, if needed.
@@ -131,7 +135,8 @@ private:
     // Makes a new SkImage from the texture content.
     // As SkImages are immutable but buffer content is not, we create
     // a new SkImage every time.
-    sk_sp<SkImage> makeImage(ui::Dataspace dataspace, SkAlphaType alphaType);
+    sk_sp<SkImage> makeImage(ui::Dataspace dataspace, SkAlphaType alphaType,
+                             uint64_t frameNumber, const sp<Fence>& fence);
 
     // Makes a new SkSurface from the texture content, if needed.
     sk_sp<SkSurface> getOrCreateSurface(ui::Dataspace dataspace);
@@ -146,6 +151,9 @@ private:
     sk_sp<SkImage> mImage = nullptr;
     sk_sp<SkSurface> mSurface = nullptr;
     ui::Dataspace mDataspace = ui::Dataspace::UNKNOWN;
+    // Content last imported into the backend texture (see makeImage).
+    uint64_t mImportedFrameNumber = 0;
+    sp<Fence> mImportedFence = nullptr;
 };
 
 } // namespace skia

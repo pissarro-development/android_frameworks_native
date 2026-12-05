@@ -84,8 +84,9 @@ GaneshBackendTexture::~GaneshBackendTexture() {
 
 sk_sp<SkImage> GaneshBackendTexture::makeImage(SkAlphaType alphaType, ui::Dataspace dataspace,
                                                TextureReleaseProc releaseImageProc,
-                                               ReleaseContext releaseContext) {
-    if (mBackendTexture.isValid()) {
+                                               ReleaseContext releaseContext,
+                                               bool updateContents) {
+    if (mBackendTexture.isValid() && updateContents) {
         mUpdateProc(mImageCtx, mGrContext.get());
     }
 

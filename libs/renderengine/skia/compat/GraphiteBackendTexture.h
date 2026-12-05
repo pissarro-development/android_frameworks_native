@@ -42,7 +42,7 @@ public:
 
     sk_sp<SkImage> makeImage(SkAlphaType alphaType, ui::Dataspace dataspace,
                              TextureReleaseProc releaseImageProc,
-                             ReleaseContext releaseContext) override;
+                             ReleaseContext releaseContext, bool updateContents) override;
 
     sk_sp<SkSurface> makeSurface(ui::Dataspace dataspace, TextureReleaseProc releaseSurfaceProc,
                                  ReleaseContext releaseContext) override;
